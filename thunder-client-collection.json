@@ -1,0 +1,279 @@
+{
+  "clientName": "Thunder Client",
+  "collectionName": "AI-Genius Auth & RBAC Workflow",
+  "collectionId": "ai-genius-collection-001",
+  "dateExported": "2024-01-01",
+  "version": "1.2",
+  "folders": [
+    {
+      "id": "folder-auth",
+      "name": "1. Authentication",
+      "containsRequests": [
+        "req-01-login-admin",
+        "req-02-login-premium",
+        "req-03-login-free",
+        "req-04-refresh-token",
+        "req-05-logout"
+      ]
+    },
+    {
+      "id": "folder-ai",
+      "name": "2. AI Endpoints (RBAC Tests)",
+      "containsRequests": [
+        "req-06-free-model-admin",
+        "req-07-free-model-free-user",
+        "req-08-premium-model-premium",
+        "req-09-premium-model-denied",
+        "req-10-purge-cache-admin",
+        "req-11-purge-cache-denied",
+        "req-12-no-token-401",
+        "req-13-bad-token-401"
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "id": "req-01-login-admin",
+      "name": "01 — Login as Admin ✅",
+      "url": "http://localhost:5000/api/auth/login",
+      "method": "POST",
+      "sortNum": 1,
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"admin@ai-genius.com\",\n  \"password\": \"Admin@123\"\n}"
+      },
+      "tests": [
+        { "type": "res-status", "custom": "", "action": "equal", "value": "200" },
+        { "type": "res-body", "custom": "accessToken", "action": "contains", "value": "" }
+      ],
+      "_note": "Copy the accessToken from the response and set it as the 'adminToken' environment variable"
+    },
+    {
+      "id": "req-02-login-premium",
+      "name": "02 — Login as Premium User ✅",
+      "url": "http://localhost:5000/api/auth/login",
+      "method": "POST",
+      "sortNum": 2,
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"premium@ai-genius.com\",\n  \"password\": \"Premium@123\"\n}"
+      },
+      "tests": [
+        { "type": "res-status", "custom": "", "action": "equal", "value": "200" }
+      ],
+      "_note": "Copy accessToken and save as 'premiumToken' environment variable"
+    },
+    {
+      "id": "req-03-login-free",
+      "name": "03 — Login as Free User ✅",
+      "url": "http://localhost:5000/api/auth/login",
+      "method": "POST",
+      "sortNum": 3,
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"free@ai-genius.com\",\n  \"password\": \"Free@123\"\n}"
+      },
+      "tests": [
+        { "type": "res-status", "custom": "", "action": "equal", "value": "200" }
+      ],
+      "_note": "Copy accessToken and save as 'freeToken' environment variable"
+    },
+    {
+      "id": "req-04-refresh-token",
+      "name": "04 — Refresh Access Token ✅",
+      "url": "http://localhost:5000/api/auth/refresh",
+      "method": "POST",
+      "sortNum": 4,
+      "headers": [],
+      "body": { "type": "none", "raw": "" },
+      "tests": [
+        { "type": "res-status", "custom": "", "action": "equal", "value": "200" },
+        { "type": "res-body", "custom": "accessToken", "action": "contains", "value": "" }
+      ],
+      "_note": "Cookie is sent automatically by Thunder Client if you logged in first. Returns a new accessToken."
+    },
+    {
+      "id": "req-05-logout",
+      "name": "05 — Logout ✅",
+      "url": "http://localhost:5000/api/auth/logout",
+      "method": "POST",
+      "sortNum": 5,
+      "headers": [],
+      "body": { "type": "none", "raw": "" },
+      "tests": [
+        { "type": "res-status", "custom": "", "action": "equal", "value": "200" }
+      ],
+      "_note": "Revokes refresh token from whitelist and clears the httpOnly cookie"
+    },
+    {
+      "id": "req-06-free-model-admin",
+      "name": "06 — Free Model as Admin ✅ (200)",
+      "url": "http://localhost:5000/api/ai/free-model",
+      "method": "GET",
+      "sortNum": 6,
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{adminToken}}",
+          "_note": "Replace {{adminToken}} with the token from request 01"
+        }
+      ],
+      "body": { "type": "none", "raw": "" },
+      "tests": [
+        { "type": "res-status", "custom": "", "action": "equal", "value": "200" }
+      ]
+    },
+    {
+      "id": "req-07-free-model-free-user",
+      "name": "07 — Free Model as Free User ✅ (200)",
+      "url": "http://localhost:5000/api/ai/free-model",
+      "method": "GET",
+      "sortNum": 7,
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{freeToken}}",
+          "_note": "Replace {{freeToken}} with the token from request 03"
+        }
+      ],
+      "body": { "type": "none", "raw": "" },
+      "tests": [
+        { "type": "res-status", "custom": "", "action": "equal", "value": "200" }
+      ]
+    },
+    {
+      "id": "req-08-premium-model-premium",
+      "name": "08 — Premium Model as Premium User ✅ (200)",
+      "url": "http://localhost:5000/api/ai/premium-model",
+      "method": "POST",
+      "sortNum": 8,
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{premiumToken}}",
+          "_note": "Replace {{premiumToken}} with the token from request 02"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"prompt\": \"Write a haiku about machine learning.\"\n}"
+      },
+      "tests": [
+        { "type": "res-status", "custom": "", "action": "equal", "value": "200" }
+      ]
+    },
+    {
+      "id": "req-09-premium-model-denied",
+      "name": "09 — Premium Model as Free User ❌ (403 Forbidden)",
+      "url": "http://localhost:5000/api/ai/premium-model",
+      "method": "POST",
+      "sortNum": 9,
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{freeToken}}",
+          "_note": "Free users cannot access premium endpoints"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"prompt\": \"This should be denied.\"\n}"
+      },
+      "tests": [
+        { "type": "res-status", "custom": "", "action": "equal", "value": "403" }
+      ],
+      "_expectedResponse": {
+        "status": "fail",
+        "message": "Access denied. This resource requires one of the following roles: Premium_User, Admin."
+      }
+    },
+    {
+      "id": "req-10-purge-cache-admin",
+      "name": "10 — Purge Cache as Admin ✅ (200)",
+      "url": "http://localhost:5000/api/ai/purge-cache",
+      "method": "DELETE",
+      "sortNum": 10,
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{adminToken}}",
+          "_note": "Only Admin can purge cache"
+        }
+      ],
+      "body": { "type": "none", "raw": "" },
+      "tests": [
+        { "type": "res-status", "custom": "", "action": "equal", "value": "200" }
+      ]
+    },
+    {
+      "id": "req-11-purge-cache-denied",
+      "name": "11 — Purge Cache as Premium User ❌ (403 Forbidden)",
+      "url": "http://localhost:5000/api/ai/purge-cache",
+      "method": "DELETE",
+      "sortNum": 11,
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{premiumToken}}",
+          "_note": "Premium users cannot purge cache — Admin only"
+        }
+      ],
+      "body": { "type": "none", "raw": "" },
+      "tests": [
+        { "type": "res-status", "custom": "", "action": "equal", "value": "403" }
+      ],
+      "_expectedResponse": {
+        "status": "fail",
+        "message": "Access denied. This resource requires one of the following roles: Admin."
+      }
+    },
+    {
+      "id": "req-12-no-token-401",
+      "name": "12 — No Token Provided ❌ (401 Unauthorized)",
+      "url": "http://localhost:5000/api/ai/free-model",
+      "method": "GET",
+      "sortNum": 12,
+      "headers": [],
+      "body": { "type": "none", "raw": "" },
+      "tests": [
+        { "type": "res-status", "custom": "", "action": "equal", "value": "401" }
+      ],
+      "_expectedResponse": {
+        "status": "fail",
+        "message": "No access token provided. Please log in to get access."
+      }
+    },
+    {
+      "id": "req-13-bad-token-401",
+      "name": "13 — Invalid/Expired Token ❌ (401 Unauthorized)",
+      "url": "http://localhost:5000/api/ai/free-model",
+      "method": "GET",
+      "sortNum": 13,
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer this.is.an.invalid.token"
+        }
+      ],
+      "body": { "type": "none", "raw": "" },
+      "tests": [
+        { "type": "res-status", "custom": "", "action": "equal", "value": "401" }
+      ],
+      "_expectedResponse": {
+        "status": "fail",
+        "message": "Invalid token. Please log in again."
+      }
+    }
+  ]
+}
