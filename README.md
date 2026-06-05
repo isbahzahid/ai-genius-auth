@@ -67,7 +67,7 @@ Express App
 
 ```
 ai-genius/
-├── .env                          # Secrets & config (never commit this)
+├── .env                          # Secrets & config 
 ├── .gitignore
 ├── package.json
 └── src/
